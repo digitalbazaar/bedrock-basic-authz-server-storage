@@ -402,13 +402,11 @@ describe('Client Record Index Tests', function() {
     const {executionStats} = await clients.get({
       id, explain: true
     });
+    // stage names differ across MongoDB versions (e.g., `EXPRESS_IXSCAN` in
+    // MongoDB 8.3), so check that only the matching key and record are examined
     executionStats.nReturned.should.equal(1);
     executionStats.totalKeysExamined.should.equal(1);
     executionStats.totalDocsExamined.should.equal(1);
-    executionStats.executionStages.inputStage.inputStage.inputStage.stage
-      .should.equal('IXSCAN');
-    executionStats.executionStages.inputStage.inputStage.inputStage
-      .keyPattern.should.eql({'client.id': 1});
   });
   it('is properly indexed for query of ' +
     `'client.id' in remove()`, async function() {
