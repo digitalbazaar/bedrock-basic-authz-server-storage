@@ -200,6 +200,44 @@ describe('API', () => {
       err.name.should.equal('InvalidStateError');
     });
   });
+
+  describe('remove()', () => {
+    it('should remove a record', async () => {
+      const id = crypto.randomUUID();
+      await clients.insert({
+        client: {
+          id,
+          sequence: 0
+        }
+      });
+      const result = await clients.remove({id});
+      result.should.equal(true);
+      let err;
+      try {
+        await clients.get({id});
+      } catch(e) {
+        err = e;
+      }
+      err.name.should.equal('NotFoundError');
+    });
+
+    it('should return false when no record is found', async () => {
+      const result = await clients.remove({
+        id: crypto.randomUUID()
+      });
+      result.should.equal(false);
+    });
+
+    it('should error when no "id" is passed', async () => {
+      let err;
+      try {
+        await clients.remove();
+      } catch(e) {
+        err = e;
+      }
+      err.message.should.include('id (string) is required');
+    });
+  });
 });
 
 describe('integration w/basic-authz-server', () => {
@@ -371,6 +409,18 @@ describe('Client Record Index Tests', function() {
       .should.equal('IXSCAN');
     executionStats.executionStages.inputStage.inputStage.inputStage
       .keyPattern.should.eql({'client.id': 1});
+  });
+  it('is properly indexed for query of ' +
+    `'client.id' in remove()`, async function() {
+    const {id} = mockRecord1.client;
+    const {executionStats} = await clients.remove({
+      id, explain: true
+    });
+    // stage names differ across MongoDB versions (e.g., `EXPRESS_IXSCAN` in
+    // MongoDB 8), so check that only the matching key and record are examined
+    executionStats.nReturned.should.equal(1);
+    executionStats.totalKeysExamined.should.equal(1);
+    executionStats.totalDocsExamined.should.equal(1);
   });
   it('is properly indexed for query of ' +
     `'client.audience' in find()`, async function() {
