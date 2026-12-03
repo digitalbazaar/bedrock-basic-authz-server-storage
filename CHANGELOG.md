@@ -1,6 +1,6 @@
 # bedrock-basic-authz-server-storage ChangeLog
 
-## 1.2.0 - 2026-12-dd
+## 1.2.0 - 2026-12-03
 
 ### Added
 - Add `clients.remove()` to remove a client record.
