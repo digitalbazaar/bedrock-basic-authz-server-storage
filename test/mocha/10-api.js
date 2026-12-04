@@ -435,6 +435,24 @@ describe('Client Record Index Tests', function() {
     executionStats.executionStages.inputStage.stage
       .should.equal('IXSCAN');
     executionStats.executionStages.inputStage
-      .keyPattern.should.eql({'client.audience': 1});
+      .keyPattern.should.eql({'client.audience': 1, 'meta.created': 1});
+  });
+  it('is properly indexed for query of ' +
+    `'client.audience' sorted by 'meta.created' in find()`, async function() {
+    const {executionStats} = await clients.find({
+      query: {'client.audience': mockRecord1.client.audience},
+      options: {
+        projection: {_id: 0, 'client.audience': 1, 'meta.created': 1},
+        sort: {'meta.created': 1}
+      },
+      explain: true
+    });
+    executionStats.nReturned.should.equal(1);
+    executionStats.totalKeysExamined.should.equal(1);
+    executionStats.totalDocsExamined.should.equal(0);
+    executionStats.executionStages.inputStage.stage
+      .should.equal('IXSCAN');
+    executionStats.executionStages.inputStage
+      .keyPattern.should.eql({'client.audience': 1, 'meta.created': 1});
   });
 });
