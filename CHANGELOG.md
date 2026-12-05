@@ -1,6 +1,6 @@
 # bedrock-basic-authz-server-storage ChangeLog
 
-## 1.3.0 - 2026-12-dd
+## 1.3.0 - 2026-12-05
 
 ### Changed
 - Index `client.audience` with `meta.created` to support sorting by creation
